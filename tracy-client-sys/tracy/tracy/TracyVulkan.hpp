@@ -503,6 +503,14 @@ private:
         LoadVkDeviceExtensionSymbols( VK_LOAD_DEVICE_SYMBOL )
         LoadVkInstanceExtensionSymbols( VK_LOAD_INSTANCE_SYMBOL )
         LoadVkInstanceCoreSymbols( VK_LOAD_INSTANCE_SYMBOL )
+
+        // vkResetQueryPool is core only since Vulkan 1.2.
+        // Instances using an older version can fallback to the EXT version
+        // if VK_EXT_host_query_reset is enabled
+        if( !m_symbols.vkResetQueryPool )
+        {
+            m_symbols.vkResetQueryPool = VK_GET_DEVICE_SYMBOL( vkResetQueryPoolEXT );
+        }
 #undef VK_GET_DEVICE_SYMBOL
 #undef VK_LOAD_DEVICE_SYMBOL
 #undef VK_GET_INSTANCE_SYMBOL
@@ -543,6 +551,7 @@ public:
 #else
         : m_active( is_active )
 #endif
+        , m_thread( GetThreadHandle() )
     {
         if( !m_active ) return;
         m_cmdbuf = cmdbuf;
@@ -555,7 +564,7 @@ public:
         MemWrite( &item->hdr.type, QueueType::GpuZoneBeginSerial );
         MemWrite( &item->gpuZoneBegin.cpuTime, Profiler::GetTime() );
         MemWrite( &item->gpuZoneBegin.srcloc, (uint64_t)srcloc );
-        MemWrite( &item->gpuZoneBegin.thread, GetThreadHandle() );
+        MemWrite( &item->gpuZoneBegin.thread, m_thread );
         MemWrite( &item->gpuZoneBegin.queryId, uint16_t( queryId ) );
         MemWrite( &item->gpuZoneBegin.context, uint8_t( ctx->GetId() ) );
         Profiler::QueueSerialFinish();
@@ -568,6 +577,7 @@ public:
 #else
         : m_active( is_active )
 #endif
+        , m_thread( GetThreadHandle() )
     {
         if( !m_active ) return;
         m_cmdbuf = cmdbuf;
@@ -589,7 +599,7 @@ public:
         }
         MemWrite( &item->gpuZoneBegin.cpuTime, Profiler::GetTime() );
         MemWrite( &item->gpuZoneBegin.srcloc, (uint64_t)srcloc );
-        MemWrite( &item->gpuZoneBegin.thread, GetThreadHandle() );
+        MemWrite( &item->gpuZoneBegin.thread, m_thread );
         MemWrite( &item->gpuZoneBegin.queryId, uint16_t( queryId ) );
         MemWrite( &item->gpuZoneBegin.context, uint8_t( ctx->GetId() ) );
         Profiler::QueueSerialFinish();
@@ -602,6 +612,7 @@ public:
 #else
         : m_active( is_active )
 #endif
+        , m_thread( GetThreadHandle() )
     {
         if( !m_active ) return;
         m_cmdbuf = cmdbuf;
@@ -615,7 +626,7 @@ public:
         MemWrite( &item->hdr.type, QueueType::GpuZoneBeginAllocSrcLocSerial );
         MemWrite( &item->gpuZoneBegin.cpuTime, Profiler::GetTime() );
         MemWrite( &item->gpuZoneBegin.srcloc, srcloc );
-        MemWrite( &item->gpuZoneBegin.thread, GetThreadHandle() );
+        MemWrite( &item->gpuZoneBegin.thread, m_thread );
         MemWrite( &item->gpuZoneBegin.queryId, uint16_t( queryId ) );
         MemWrite( &item->gpuZoneBegin.context, uint8_t( ctx->GetId() ) );
         Profiler::QueueSerialFinish();
@@ -628,6 +639,7 @@ public:
 #else
         : m_active( is_active )
 #endif
+        , m_thread( GetThreadHandle() )
     {
         if( !m_active ) return;
         m_cmdbuf = cmdbuf;
@@ -650,7 +662,7 @@ public:
         }
         MemWrite( &item->gpuZoneBegin.cpuTime, Profiler::GetTime() );
         MemWrite( &item->gpuZoneBegin.srcloc, srcloc );
-        MemWrite( &item->gpuZoneBegin.thread, GetThreadHandle() );
+        MemWrite( &item->gpuZoneBegin.thread, m_thread );
         MemWrite( &item->gpuZoneBegin.queryId, uint16_t( queryId ) );
         MemWrite( &item->gpuZoneBegin.context, uint8_t( ctx->GetId() ) );
         Profiler::QueueSerialFinish();
@@ -669,7 +681,7 @@ public:
         auto item = Profiler::QueueSerial();
         MemWrite( &item->hdr.type, QueueType::GpuZoneEndSerial );
         MemWrite( &item->gpuZoneEnd.cpuTime, Profiler::GetTime() );
-        MemWrite( &item->gpuZoneEnd.thread, GetThreadHandle() );
+        MemWrite( &item->gpuZoneEnd.thread, m_thread );
         MemWrite( &item->gpuZoneEnd.queryId, uint16_t( queryId ) );
         MemWrite( &item->gpuZoneEnd.context, uint8_t( m_ctx->GetId() ) );
         Profiler::QueueSerialFinish();
@@ -682,6 +694,7 @@ private:
     uint64_t m_connectionId = 0;
 #endif
 
+    uint32_t m_thread;
     VkCommandBuffer m_cmdbuf;
     VkCtx* m_ctx;
 };
