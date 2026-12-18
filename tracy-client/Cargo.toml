@@ -1,6 +1,6 @@
 [package]
 name = "tracy-client"
-version = "0.19.1" # AUTO-BUMP
+version = "0.19.2" # AUTO-BUMP
 authors = ["Simonas Kazlauskas <tracy-client@kazlauskas.me>"]
 license.workspace = true
 edition.workspace = true
@@ -30,7 +30,7 @@ rustc-demangle = { version = "0.1", optional = true }
 [dependencies.sys]
 path = "../tracy-client-sys"
 package = "tracy-client-sys"
-version = ">=0.23.0, <0.32.0" # AUTO-UPDATE
+version = ">=0.23.0, <0.33.0" # AUTO-UPDATE
 default-features = false
 
 [features]
